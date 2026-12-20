@@ -108,6 +108,18 @@ Linux 9. An OKE image can still lag behind
 [Oracle's kernel security updates](https://linux.oracle.com/errata/). Compare the
 running kernel with the current vendor packages after provisioning; installing
 a newer kernel is not sufficient until a controlled reboot activates it.
+> :warning: **Never have more than two workers (200 GB of boot volumes) at the
+> same time.** Always Free status is assigned when a volume is created. A
+> volume created while the 200 GB allowance is already used (e.g. a third
+> worker during a node-pool replacement) is billed for its whole lifetime, even
+> after the other volumes are gone. This happened on 2026-11-03. Replace
+> workers strictly one at a time: drain and cordon, terminate the instance
+> (`oci compute instance terminate`), wait until its boot volume is
+> `Terminated`, wait for the replacement node and healthy Longhorn volumes, then
+> continue with the next worker. Do not let a Terraform change to the node pool
+> (image, Kubernetes version, shape) roll all nodes. Afterwards check that the
+> new boot volume is listed as Always Free.
+
 Before rebooting or replacing a node:
 
 * Verify recoverable database and file backups. Device synchronization is not
